@@ -7,6 +7,8 @@ import bcrypt from 'bcryptjs';
 
 dotenv.config();
 
+console.log('Starting Eco Track Server...');
+
 const app: Express = express();
 const PORT = process.env.PORT || 5000;
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
@@ -16,9 +18,17 @@ app.use(express.json());
 
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/ecotrack';
 
+console.log('Connecting to MongoDB...');
+console.log('MongoDB URI:', MONGODB_URI);
+
 mongoose.connect(MONGODB_URI)
-  .then(() => console.log('✅ Connected to MongoDB'))
-  .catch((err) => console.error('❌ MongoDB connection error:', err));
+  .then(() => {
+    console.log('Connected to MongoDB successfully');
+  })
+  .catch((err) => {
+    console.error('MongoDB connection error:', err);
+    process.exit(1);
+  });
 
 const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true },
@@ -392,6 +402,17 @@ app.get('/api/recommendations', authenticateToken, async (req: AuthRequest, res:
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
+const server = app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  console.log(`Backend API: http://localhost:${PORT}`);
+});
+
+process.on('uncaughtException', (error) => {
+  console.error('Uncaught Exception:', error);
+  process.exit(1);
+});
+
+process.on('unhandledRejection', (error) => {
+  console.error('Unhandled Rejection:', error);
+  process.exit(1);
 });
